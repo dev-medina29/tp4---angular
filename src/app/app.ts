@@ -1,12 +1,13 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterOutlet,RouterLink } from '@angular/router';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
+  imports: [RouterLink,RouterOutlet],
+  standalone:true
 })
 export class App {
-  protected readonly title = signal('tp4');
+  email: string ="medina@gmail.com"
 }
