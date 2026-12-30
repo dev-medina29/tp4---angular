@@ -1,28 +1,56 @@
-import { Component, OnInit } from '@angular/core';
-import {NgIf} from "@angular/common"
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ProductService } from '../services/product.service';
+
 @Component({
-  imports: [NgIf],
   selector: 'app-products',
-  styleUrl: './products.css',
+  imports: [],
   templateUrl: './products.html',
+  styleUrl: './products.css'
 })
-export class Products implements OnInit{
-  products:any
+export class Products implements OnInit {
 
-  constructor() {
+  products: any[] = [];
+
+  constructor(
+    private productService: ProductService,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.getAllProducts();
   }
 
-  ngOnInit(){
-    this.products=[
-      {id:1,name:"Computer",price:2400,selected:true},
-      {id:2,name:"Printer",price:1200,selected:false},
-      {id:3,name:"Smart Phone",price:1400,selected:true}
-    ]
+  getAllProducts(): void {
+    this.productService.getAllProducts().subscribe({
+      next: (resp: any) => {
+
+        console.log("API Response:", resp);
+
+        this.products = resp;
+
+        console.log("Nombre de produits:", this.products.length);
+
+        // Force la mise à jour du HTML
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => {
+        console.error("Error loading products:", err);
+      }
+    });
   }
-  handleDelete(product:any){
-    let m=confirm("Do you want to delete?")
-    if(m){
-      this.products=this.products.filter((p:any)=>p.id !== product.id)
+
+  handleDelete(product: any): void {
+    const confirmation = confirm("Do you want to delete?");
+
+    if (confirmation) {
+      this.productService.deleteProduct(product).subscribe({
+        next: () => {
+          this.getAllProducts();
+        },
+        error: (err: any) => {
+          console.error("Error deleting product:", err);
+        }
+      });
     }
   }
 }
